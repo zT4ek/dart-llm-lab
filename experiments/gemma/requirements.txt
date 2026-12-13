@@ -1,0 +1,4 @@
+torch
+accelerate
+transformers>=4.51,<5
+huggingface-hub<1

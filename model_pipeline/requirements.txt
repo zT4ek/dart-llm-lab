@@ -1,0 +1,12 @@
+streamlit>=1.36
+torch>=2.5
+transformers>=4.51,<6
+accelerate
+sentence-transformers>=4
+langchain-core>=1,<2
+langchain-community>=0.4,<0.5
+langchain-huggingface>=1,<2
+langchain-text-splitters>=1,<2
+faiss-cpu
+huggingface-hub
+opendataloader-pdf>=2.4,<3

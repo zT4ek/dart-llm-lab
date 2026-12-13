@@ -47,3 +47,11 @@ gpt-oss는 원래 파서가 최종 답변 구간을 인식하지 못했습니다
 ![생성 지표](figures/fig3b_ragas_generation_by_qtype.png)
 
 [문맥 평가](../vectordb/bench/eval_ragas_context.py)와 [생성 평가](../vectordb/bench/eval_ragas_local.py)는 모델 판단을 사용합니다. Context Recall은 주장별 근거를 판단하므로 앞서 계산한 정답 포함률과 정의가 다릅니다. 평가 모델과 생성 모델 조합에 따라 편향이 생길 수 있습니다.
+
+## 검색 실험 이름 읽기
+
+[검색 설정 CSV](retrieval_profiles.csv)의 run은 당시 결과 파일명에서 확장자를 뺀 값입니다. strategy와 retriever_profile은 원본 각 행에서 추출한 청킹 방식과 검색 프로필입니다. retrieval_mode는 모두 hybrid_hierarchical입니다. k와 fetch_k는 각 실행에서 사용된 값의 집합입니다.
+
+- [현재 프로필 정의](../vectordb/bench/runner.py)에서 stable은 일반 금융 용어 확장, alias_page는 별칭과 같은 페이지 후보 확장, query_norm은 질의 정규화를 사용합니다.
+- v3부터 v10까지의 표기는 실험 이력입니다. v6은 파일명에 table_row가 있어도 원본에 기록된 프로필은 stable입니다. v8의 page_first는 현재 실행 옵션에 없습니다. 이름만으로 과거 코드 버전 전체를 재현할 수 없습니다.
+- 전략명 recursive_context와 recursive_table_context는 각각 본문 전체와 표에 문맥을 추가합니다. routed_numeric은 수치형 질문에 별도 전략을 적용한 실험입니다. 청킹 조건이 다른 결과는 프로필 단독 효과로 해석하지 않습니다.

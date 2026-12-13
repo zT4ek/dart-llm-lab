@@ -6,6 +6,10 @@
 
 ---
 
+## 집계 근거
+
+[문항별 점수](../evaluation/scores.csv)의 기준은 `stage_a__Qwen_Qwen3.5-27B__qwen3_reranker.csv`의 고유 ID 200개입니다. `recursive`, `hybrid_hierarchical`, `stable` 조건에서 재정렬 뒤 정답 포함은 **164/200 = 0.820**, 답변 일치는 **138/200 = 0.690**입니다. 발표 대본에 0.815로 기재됐다는 별도 기록은 동일 분모·실행인지 확인되지 않아 이 보고서에 합산하지 않았습니다. [집계 방법과 지표 정의](../evaluation/README.md)를 참고하세요.
+
 ## 1. 최종 채택 스택 (한눈에)
 
 | 단계 | 채택 | 핵심 이유 |
@@ -218,3 +222,16 @@ RAG 평가의 일반적(RAGAS 계열) 지표 정의는 다음과 같다.
 | Generation | Answer Relevance | 0.748 | 0.701 | 0.750 | 0.735 |
 
 > **결정적 프록시와의 차이**: RAGAS Context Recall(0.814)은 `content_recall_after_rerank`(0.820)와 거의 일치하나, RAGAS Context Precision(MAP, 0.859)은 `content_mrr`(0.598)와 측정 정의가 달라 큰 차이를 보인다. 유형별 패턴도 뒤바뀐다 — 결정적 프록시에선 descriptive가 검색 골짜기였지만, RAGAS judge 기준에선 **numeric이 검색 최저**(CR 0.788)이고 descriptive/compare가 더 높다. 시각화: `fig3a_ragas_retriever_by_qtype`·`fig3b_ragas_generation_by_qtype`.
+
+
+## 부록 B. 질문 유형별 결과
+
+![LLM 단독과 RAG](../evaluation/figures/fig1_rag_effect_by_qtype.png)
+
+![생성 모델 비교](../evaluation/figures/fig2_llm_backbone_by_qtype.png)
+
+두 번째 그림에서 일부 표식이 겹칩니다. 정확한 값은 5절 표에 있으며 gpt-oss는 응답 복구 후 수치입니다.
+
+![문맥 평가](../evaluation/figures/fig3a_ragas_retriever_by_qtype.png)
+
+![생성 평가](../evaluation/figures/fig3b_ragas_generation_by_qtype.png)

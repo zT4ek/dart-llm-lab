@@ -19,7 +19,7 @@
 
 ### 2. RAGAS — RAG 자동 평가 프레임워크
 - **역할**: 생성 품질 평가 지표의 정의 출처. Context Precision / Context Recall / **Faithfulness** / **Answer Relevance**.
-- **반영**: 지표 정의([RAG_RESULT_REPORT.md](RAG_RESULT_REPORT.md) 부록 A), 로컬 judge 구현([bench/eval_ragas_local.py](bench/eval_ragas_local.py)), 기존 RAGAS 골격([evaluator.py](evaluator.py), [chunk_evaluator.py](chunk_evaluator.py), [bench/metrics.py](bench/metrics.py) `evaluate_ragas`).
+- **반영**: 지표 정의([RAG_RESULT_REPORT.md](RAG_RESULT_REPORT.md) 부록 A), 로컬 judge 구현([bench/eval_ragas_local.py](bench/eval_ragas_local.py)), 문맥 채점([bench/eval_ragas_context.py](bench/eval_ragas_context.py)).
 - **원 논문**: Es, S., James, J., Espinosa-Anke, L., Schockaert, S. *RAGAS: Automated Evaluation of Retrieval Augmented Generation.* arXiv:2309.15217 (2023).
 
 ### 3. MMR (Maximal Marginal Relevance)

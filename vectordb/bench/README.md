@@ -1,3 +1,18 @@
+# 벤치마크 실행 안내
+
+[설치 및 명령 예시](../README.md)대로 `vectordb/`에서 실행합니다. 예제의 입력 인자는 `--pdf-folder ./pdf --dataset-path bench/example.jsonl`이며 결과는 `bench/results_demo/stage_a__Qwen_Qwen3-8B.csv`입니다. 기본 임베딩은 Qwen3-Embedding-0.6B, 예제 리랭커는 Qwen3-Reranker-4B입니다. 예제 생성 모델 Qwen3-8B와 최종 선정 모델 Qwen3.5-27B를 구분하세요.
+
+[JSONL 예시 3건](example.jsonl)은 한 줄에 한 문항입니다.
+
+| 필드 | 의미 |
+|---|---|
+| qid | 중복 없는 문자열 ID |
+| company | 회사 이름 또는 회사 필터에 사용할 라벨 |
+| qtype | numeric, descriptive, compare 중 하나 |
+| question, ground_truth | 질문과 기준 답변 문자열 |
+| expected_sources | 근거 PDF 파일명 배열 |
+| expected_pages | 1부터 시작하는 실제 PDF 페이지 정수 배열 |
+
 > 아래 내용은 팀 실험 당시 기록입니다. 원본 PDF, 캐시, 전체 질문과 답변은 제외했습니다. 현재 실행 방법은 [실험 안내](../README.md)를 참고하세요.
 
 ## 1. 개요
@@ -246,7 +261,7 @@ persist_dir = f"bench/faiss_cache/{key}"
 
 - 1차 통과한 청킹에만 적용
 - faithfulness / answer_relevance 위주 (context_precision/recall은 1차와 중복이라 제외 가능)
-- 기존 [evaluator.py](../evaluator.py) RAGAS 골격 재사용
+- [로컬 평가 모델](eval_ragas_local.py)로 생성 품질 평가
 
 ## 8. 골든셋 형식
 

@@ -1,46 +1,73 @@
-# DART 공시 수집과 로컬 LLM 실험
+# DART 공시 PDF 질의응답 서비스
 
-공시 원문을 검색에 쓸 수 있는 형태로 가공하는 수집기와 로컬 언어 모델의 응답을 확인하는 Streamlit 앱입니다. 두 프로그램은 독립적으로 실행합니다. Qwen 앱은 수집한 공시를 자동으로 참조하지 않습니다.
+기업 사업보고서를 올리고 재무 수치나 사업 내용을 질문하면 답변과 함께 **근거 문서, 페이지, 발췌문**을 보여주는 졸업작품입니다. 예를 들어 ‘지난해 매출액은 얼마인가요?’라고 물은 뒤 ‘영업이익은요?’라고 이어서 질문하고, 답변에 표시된 원문에서 단위와 기준 연도를 확인할 수 있습니다.
 
-## 1. [DART 수집기](dart/fetch.py)
+[서비스 구현](model_pipeline/) · [평가 결과](evaluation/) · [검색 엔진](vectordb/) · [개인 작업](dart/)
 
-기업별로 최근 3개 연도의 정기공시를 조회합니다. 본문이 없는 첨부정정은 제외하고 사업보고서를 우선 선택합니다. 표를 평문으로 바꿀 때 열 제목을 값 앞에 붙여 숫자의 의미를 보존합니다.
+## 팀 프로젝트와 개인 기여
 
-| 구분 | 매출액 |
-| --- | ---: |
-| 국내 | 1,234 |
+팀은 공시 PDF를 검색하고 출처를 표시하는 RAG 서비스를 개발했습니다. 이 저장소는 공동 구현과 개인 작업을 함께 정리한 포트폴리오입니다.
 
-위 예시 행은 `구분: 국내, 매출액: 1,234`로 변환됩니다. JSONL 한 줄에 기업 코드, 연도, 접수번호, 섹션별 본문, 재무 항목과 검색용 평문을 저장합니다. 재실행 시 이미 저장한 기업과 연도 조합을 건너뜁니다.
+| 구분 | 작업과 근거 |
+|---|---|
+| zT4ek 개인 커밋 | [상장사 목록과 배치 수집](https://github.com/jeonghoonkang/vectordb/commit/8919f0418a8333f696d7bf4442f60a9973f9132d), [Qwen 질의응답](https://github.com/jeonghoonkang/vectordb/commit/1e4bbadba2534ddb25e72d2f8c5987018d31a118), [Gemma 다운로드](https://github.com/jeonghoonkang/vectordb/commit/540d0ea4fdd17915e7caf9dade4ba5eba4ac9a9b)와 [터미널 추론](https://github.com/jeonghoonkang/vectordb/commit/7cb485fddfbc34c1dae40ae56747f623d845de3b) |
+| 개인 작업 폴더에서 확장 | [OpenDART 수집기](dart/)가 정기공시를 선택하고 표와 재무 항목을 JSONL로 정리합니다. 원본 팀 Git에 없던 로컬 파일도 포함합니다. |
+| 팀 공동 구현 | [초기 PDF 처리](prototype/), [검색 및 실험](vectordb/), [챗봇과 서비스](model_pipeline/), [평가 결과](evaluation/) |
+| 독립 실습 | [Qwen 앱](qwen/app.py)과 [Gemma 실습·학습 기록](experiments/)은 최종 서비스와 별도로 실행합니다. |
 
-### 실행
+## 문서에서 답변까지
 
-Python 3.11과 Bash 기준입니다. 기본 대상은 삼성전자 한 곳이며 [fetch.py](dart/fetch.py)의 `TARGET_COMPANIES`에서 변경할 수 있습니다. 빈 목록은 전체 상장사를 조회합니다.
+```mermaid
+flowchart LR
+    A[공시 PDF] --> B[본문과 표 추출]
+    B --> C[부모·자식 청크]
+    C --> D[FAISS 벡터 검색]
+    C --> E[BM25 키워드 검색]
+    Q[질문과 대화 이력] --> F[기업·연도·질문 유형]
+    F --> D
+    F --> E
+    D --> G[후보 병합과 재정렬]
+    E --> G
+    G --> H[근거 기반 답변과 출처]
+```
+
+기업명과 연도, 재무 용어를 찾는 키워드 검색과 의미가 비슷한 문장을 찾는 벡터 검색을 결합했습니다. 작은 청크로 후보를 좁히고 더 큰 부모 문맥을 활용합니다. 최종 앱은 PDF에서 직접 인덱스를 구축합니다. OpenDART API 키는 별도 수집기를 실행할 때만 필요합니다.
+
+## 200문항 평가
+
+| 지표 | 결과 |
+|---|---:|
+| Qwen3.5-27B 단독 답변 일치율 | 4.5% (9/200) |
+| Qwen3.5-27B + RAG 답변 일치율 | **69.0% (138/200)** |
+| 재정렬 전후 정답 근거 포함률 | 72.5% → **82.0%** |
+
+기존 팀 실험에서 저장한 점수를 재집계했습니다. 일치율은 문자열과 수치 규칙으로 측정했습니다. 서술형 답변은 50.9%로 수치형 74.8%보다 낮았습니다. [문항별 점수와 한계](evaluation/) · [상세 보고서](vectordb/RAG_RESULT_REPORT.md)
+
+## 실행
+
+Python 3.11 기준입니다. 저장소 루트에서 아래 명령으로 모델 없이 결과와 서비스 응답 처리를 확인할 수 있습니다.
+
+```bash
+python evaluation/summarize.py
+python -m unittest discover -s model_pipeline
+```
+
+### PDF 챗봇
+
+Java 런타임과 OpenAI 호환 모델 서버가 필요합니다. 기본값은 로컬 Ollama의 qwen3.5:27b입니다. 실행 중인 서버에 모델이 준비되어 있어야 합니다. 다른 서버나 모델은 [환경 설정](model_pipeline/rag_core/settings.py)의 VLLM_BASE_URL과 VLLM_MODEL로 지정합니다.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r dart/requirements.txt
-python -m unittest discover -s dart
-read -rs -p "OpenDART API key > " DART_API_KEY
-export DART_API_KEY
-python dart/targets.py
-python dart/fetch.py
-unset DART_API_KEY
+pip install -r model_pipeline/requirements.txt
+python model_pipeline/check_index.py
+streamlit run model_pipeline/app.py
 ```
 
-실행한 폴더에 상장사 목록 `dart_target_universe.csv`와 수집 결과 `dart_reports.jsonl`이 생성됩니다. 병합 셀이 있는 복잡한 표는 열과 값이 어긋날 수 있어 접수번호로 원문을 대조해야 합니다.
+사이드바에서 PDF를 올리고 인덱스를 만든 뒤 질문하세요. 임베딩과 재정렬 모델은 처음 사용할 때 내려받습니다. 메모리와 디스크가 충분한 환경을 권장합니다. 인덱스에는 문서 본문이 남으므로 신뢰하는 로컬 환경에서 직접 만든 인덱스만 사용하세요. 외부 모델 서버를 설정하면 질문과 근거가 해당 서버로 전송됩니다.
 
-## 2. [Qwen 질의응답 앱](qwen/app.py)
+[서비스 구조와 설정](model_pipeline/README.md) · [백엔드 연동](model_pipeline/BACKEND_HANDOFF.md) · [새 데이터로 평가하기](vectordb/README.md)
 
-첫 질문을 제출하면 기본 모델 `Qwen/Qwen1.5-1.8B-Chat`을 내려받습니다. 이후에는 캐시된 모델을 재사용합니다. 화면에서 실행 장치와 모델 준비 시간을 제외한 답변 생성 시간을 확인할 수 있습니다.
+## 출처와 배포 범위
 
-```bash
-pip install -r qwen/requirements.txt
-streamlit run qwen/app.py
-```
-
-다른 채팅 모델을 사용하려면 실행 전에 `QWEN_MODEL`에 Hugging Face 모델 ID나 로컬 경로를 지정합니다. CPU 실행은 느릴 수 있습니다.
-
-## 출처
-
-[팀 프로젝트의 개인 작업 폴더](https://github.com/jeonghoonkang/vectordb/tree/main/team/youngtaek_kim)를 바탕으로 수집기와 데모를 정리했습니다. 원본 데이터와 모델 가중치는 포함하지 않습니다. [BSD 3-Clause 라이선스](LICENSE)
+[원본 팀 저장소](https://github.com/jeonghoonkang/vectordb)와 공동 작업공간의 후속 구현을 정리했습니다. 초기 팀 저장소의 [BSD 3-Clause 고지](LICENSE)를 유지합니다. 후속 공동 작업의 저작자별 권리와 모델별 이용 조건은 별도 확인이 필요합니다. 원본 공시, 전체 질문·답변, 개인 인증 정보, 모델 가중치와 인덱스는 제외했습니다.

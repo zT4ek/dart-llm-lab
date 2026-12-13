@@ -1,0 +1,4 @@
+-r ../model_pipeline/requirements.txt
+pandas
+numpy
+tqdm

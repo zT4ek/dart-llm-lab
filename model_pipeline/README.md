@@ -314,3 +314,20 @@ streamlit run app.py
 3. `rag_core/service.py` — 전체 흐름을 한눈에 (가장 중요한 출발점)
 4. `rag_core/ingest.py` / `rag_core/retrieval.py` — 학습/검색 각각의 디테일
 5. `rag_core/_vendor/bench/runner.py` — 검색 품질을 좌우하는 실제 엔진 (가장 깊은 곳)
+
+## 검증 범위와 엔진 출처
+
+서비스의 `rag_core/_vendor`는 이 저장소의 [실험 엔진](../vectordb/)을 독립 실행용으로 복사한 버전입니다. 포트폴리오 최초 통합 버전 `9969c54` 기준으로 대응하는 Python 파일 9개는 빈 줄을 제외하면 동일합니다. 서비스는 이 폴더를 우선 import합니다. 벤치마크의 모델 기본값은 Qwen3-8B이고 서비스의 Ollama 기본값은 최종 실험에서 선정한 Qwen3.5-27B 계열입니다. 서버 양자화와 프롬프트에 따라 결과가 달라질 수 있습니다.
+
+저장소 루트에서 다음을 실행합니다. PDF 검사는 Java와 fpdf2가 필요합니다.
+
+```bash
+pip install -r model_pipeline/requirements-test.txt
+python -m unittest discover -s model_pipeline
+python model_pipeline/check_index.py
+python model_pipeline/check_pdf.py
+```
+
+마지막 검사는 두 회사의 공시를 모사한 PDF 세 개를 생성합니다. 실제 PDF 파서와 FAISS, BM25를 사용하고 임베딩과 모델 응답을 대역으로 교체하며 리랭커는 생략합니다. 요청한 기업과 연도에 맞는 출처, 근거가 없는 질문, 페이지 번호를 점검합니다. 과거 200문항 평가 이후에 추가한 서비스 검증입니다.
+
+새 문서는 본문의 4자리 연도를 저장합니다. 검색 결과를 합친 뒤 추출된 회사나 명시된 연도와 충돌하는 근거를 제외합니다. 연도가 없는 문단은 일반 정보일 수 있어 유지합니다. 숫자가 연도로 잘못 인식되거나 질문에서 회사명이 추출되지 않으면 구분이 정확하지 않을 수 있습니다.

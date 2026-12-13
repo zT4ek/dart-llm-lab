@@ -168,6 +168,25 @@ class RagRetriever:
         if not docs:
             return [], rw
 
+        # BM25 relaxes empty buckets. Do not cite known mismatches after merging.
+        from bench.runner import _detect_years, _metadata_year_match
+        from vector_store import _matches_company
+
+        current = question.rsplit("\n현재 질문: ", 1)[-1]
+        years = _detect_years(current) or _detect_years(question)
+        candidates = []
+        for doc in docs:
+            meta = dict(doc.metadata or {})
+            if rw["company_filter"] and not _matches_company(meta, rw["company_filter"]):
+                continue
+            if years and not meta.get("years"):
+                meta["years"] = _detect_years(doc.page_content or "")
+            if _metadata_year_match(meta, years):
+                candidates.append(doc)
+        docs = candidates
+        if not docs:
+            return [], rw
+
         reranker = self._load_reranker()
         if reranker is None:
             return docs[: rw["max_keep"]], rw

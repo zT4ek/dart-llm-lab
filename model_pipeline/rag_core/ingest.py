@@ -143,6 +143,7 @@ def _has_faiss_index(settings: RagSettings) -> bool:
 
 def process_uploads(uploaded_files: list[Any], settings: RagSettings) -> bool:
     ensure_vectordb_path()
+    from bench.runner import _detect_years
     from pdf_extractor import extract_documents_from_pdf
     from vector_store import add_documents_to_store, build_vector_store, load_vector_store
 
@@ -183,6 +184,7 @@ def process_uploads(uploaded_files: list[Any], settings: RagSettings) -> bool:
                 meta["source"] = str(pdf_path)
                 meta["file_name"] = original_name
                 meta.setdefault("company", company)
+                meta.setdefault("years", _detect_years(doc.page_content))
                 meta["sha256"] = digest
                 doc.metadata = meta
             docs.extend(file_docs)

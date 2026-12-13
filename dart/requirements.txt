@@ -1,0 +1,4 @@
+OpenDartReader
+pandas
+beautifulsoup4>=4.12
+lxml

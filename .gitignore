@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+.streamlit/
+*.csv
+*.jsonl
+*.xml
+*.zip
+*.pkl
+*.safetensors
+*.bin
+docs_cache/
+.cache/

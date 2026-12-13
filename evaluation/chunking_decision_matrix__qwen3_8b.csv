@@ -1,0 +1,6 @@
+strategy,content_recall_at_k,content_mrr,content_recall_after_rerank,answer_match,numeric_answer_match,external_dependency,number_truncation_risk
+recursive,0.570,0.468,0.580,0.470,0.474,없음(구분자 분할),낮음(표 보존)
+markdown,0.555,0.459,0.565,0.475,0.489,serializer fallback,낮음
+fixed,0.570,0.468,0.580,0.460,0.459,없음(절단 위험),높음(글자수 절단)
+section,0.530,0.443,0.555,0.440,0.444,heading/section 메타,중간
+current,0.520,0.434,0.540,0.450,0.459,legacy 운영,중간

@@ -1,0 +1,8 @@
+strategy,content_recall_at_k,content_mrr,content_recall_after_rerank
+fixed,0.73,0.604,0.74
+markdown,0.73,0.606,0.74
+recursive,0.73,0.604,0.74
+recursive_context,0.73,0.619,0.735
+recursive_table_context,0.73,0.609,0.73
+section,0.72,0.603,0.725
+current,0.715,0.606,0.7

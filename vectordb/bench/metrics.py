@@ -1,8 +1,4 @@
-"""bench/metrics.py — retrieval-only 메트릭과 RAGAS wrapper.
-
-1차 retrieval-only 함수들은 LLM 호출 없이 빠르게 동작한다. RAGAS는 무겁기 때문에
-관련 import는 evaluate_ragas() 내부에서 lazy하게 수행한다.
-"""
+"""Offline retrieval and answer matching metrics for the benchmark."""
 
 import math
 import os
@@ -407,44 +403,3 @@ def expected_sources_match(retrieved_doc: Document, expected_sources: list[str])
     if base in expected_sources:
         return True
     return any(source.endswith(es) for es in expected_sources)
-
-
-def evaluate_ragas(
-    qa_results: list[dict],
-    llm,
-    embeddings,
-) -> dict:
-    """faithfulness + answer_relevance만 사용한 RAGAS 평가. 평균 점수 dict 반환."""
-    # RAGAS 스택은 무겁고 retrieval-only 단계에선 불필요하므로 lazy import.
-    import pandas as pd
-    from datasets import Dataset
-    from ragas import evaluate
-    from ragas.metrics import faithfulness, answer_relevance
-
-    if not qa_results:
-        return {"faithfulness": 0.0, "answer_relevance": 0.0}
-
-    ds = Dataset.from_pandas(pd.DataFrame(qa_results))
-    result = evaluate(
-        ds,
-        metrics=[faithfulness, answer_relevance],
-        llm=llm,
-        embeddings=embeddings,
-    )
-
-    # RAGAS Result 객체는 버전별로 to_dict() 형태가 다르다 — per-sample list 또는 scalar.
-    # 어느 쪽이든 평균 scalar로 정규화한다.
-    raw = result.to_dict() if hasattr(result, "to_dict") else dict(result)
-
-    def _to_scalar(v):
-        if isinstance(v, (int, float)):
-            return float(v)
-        if isinstance(v, list) and v:
-            nums = [float(x) for x in v if isinstance(x, (int, float))]
-            return sum(nums) / len(nums) if nums else 0.0
-        return 0.0
-
-    return {
-        "faithfulness": _to_scalar(raw.get("faithfulness", 0.0)),
-        "answer_relevance": _to_scalar(raw.get("answer_relevance", 0.0)),
-    }

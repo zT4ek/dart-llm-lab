@@ -40,3 +40,7 @@ __MACOSX/
 !evaluation/retrieval_profiles.csv
 !evaluation/chunking_decision_matrix__qwen3_8b.csv
 !evaluation/chunking_retrieval_ablation__7strategies.csv
+parent_docs.json
+ingested_files.json
+ragas_contexts.json
+traces/

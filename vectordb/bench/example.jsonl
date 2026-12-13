@@ -1,0 +1,1 @@
+{"qid":"demo001","company":"가상기업","qtype":"numeric","question":"가상기업의 2025년 매출액은 얼마인가요?","ground_truth":"10억 원","expected_sources":["가상기업_사업보고서.pdf"],"expected_pages":[1]}
